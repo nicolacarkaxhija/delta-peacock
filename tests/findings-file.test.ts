@@ -216,6 +216,28 @@ function writtenIn(repo: string, dir: string): WrittenFinding[] {
   return parsed(readFileSync(path.join(repo, dir, FINDINGS_FILE), "utf8")).findings;
 }
 
+describe("vendored findings schema", () => {
+  it("accepts a finding the engine groups and refuses a group with an unknown role", () => {
+    const grouped = (role: string): unknown => ({
+      schema: "findings-1",
+      findings: [
+        {
+          producer: "engine",
+          rule: "layout-shift",
+          severity: "warning",
+          file: "tests/home.spec.ts",
+          range: { startLine: 4 },
+          message: "The banner moves the page content.",
+          fingerprint: "0123456789abcdef",
+          group: { key: "banner-shift", role, site: "example", devices: ["mobile", "desktop"] },
+        },
+      ],
+    });
+    expect(validate(grouped("primary")), JSON.stringify(validate.errors)).toBe(true);
+    expect(validate(grouped("tertiary"))).toBe(false);
+  });
+});
+
 describe("review --findings", () => {
   it("writes the review's findings file and a record of the reviewed change the evidence names", async () => {
     const repo = reviewedRepo();

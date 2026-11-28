@@ -134,6 +134,26 @@ describe("intakeFalsePositives", () => {
     ]);
   });
 
+  it("takes in a false positive whose finding carries the engine's group", async () => {
+    const { repo, finding } = await reviewed();
+    markFalsePositive(repo, {
+      ...finding,
+      group: { key: "console-calls", role: "secondary", site: "example", devices: ["desktop"] },
+    });
+    const cases = casesDir();
+    expect(intakeFalsePositives(repo, INTAKE, cases)).toEqual([
+      { file: `${INTAKE}/${FINGERPRINT}.json`, case: `false-positive-${FINGERPRINT}` },
+    ]);
+    expect(loadBacktestCases(cases)[0]?.noFinding).toEqual([
+      {
+        file: "src/app.js",
+        line: 2,
+        guidelineId: "no-console",
+        why: "the console is the logger in this script",
+      },
+    ]);
+  });
+
   it("skips a case already taken in, another producer's finding, a file of another shape, a finding with no record, a record from another clone and a fingerprint the review never wrote", async () => {
     const { repo, finding } = await reviewed();
     markFalsePositive(repo, finding);
