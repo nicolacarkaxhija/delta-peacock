@@ -33,7 +33,21 @@
           "type": "string",
           "pattern": "^[0-9a-f]{16,64}$"
         },
-        "baseline": { "$ref": "#/$defs/baseline" }
+        "baseline": { "$ref": "#/$defs/baseline" },
+        "group": { "$ref": "#/$defs/group" }
+      }
+    },
+    "group": {
+      "type": "object",
+      "required": ["key", "role", "site", "devices"],
+      "additionalProperties": false,
+      "properties": {
+        "key": { "$ref": "#/$defs/text" },
+        "role": { "type": "string", "pattern": "^(primary|secondary)$" },
+        "site": { "type": "string" },
+        "page": { "$ref": "#/$defs/text" },
+        "release": { "$ref": "#/$defs/text" },
+        "devices": { "type": "array", "items": { "type": "string" } }
       }
     },
     "range": {
